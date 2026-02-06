@@ -1,0 +1,184 @@
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Streaming Indie-Games</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body{
+        min-height:100vh;
+        background-image:url("imagen/fondo.png");
+        background-size:cover;
+        background-position:center;
+        background-attachment:fixed;
+        color:#e5e7eb;
+        font-family:Arial, Helvetica, sans-serif;
+        }
+
+        #app{
+        background:rgba(2,6,23,0.88);
+        border-radius:20px;
+        padding:30px;
+        box-shadow:0 0 30px rgba(56,189,248,0.5);
+        }
+
+        h1{
+        color:#38bdf8;
+        text-shadow:0 0 15px rgba(236,72,153,0.8);
+        }
+
+        .card{
+        background:linear-gradient(145deg,#020617,#0f172a);
+        border:1px solid #38bdf8;
+        border-radius:16px;
+        box-shadow:0 0 15px rgba(236,72,153,0.4);
+        transition:transform 0.3s, box-shadow 0.3s;
+        overflow:hidden;
+        }
+
+        .card:hover{
+        transform:scale(1.04);
+        box-shadow:0 0 30px rgba(236,72,153,0.8);
+        }
+
+        .card img{
+        width:100%;
+        height:180px;
+        object-fit:cover;
+        border-bottom:1px solid #38bdf8;
+        }
+
+        .badge{
+        background:linear-gradient(90deg,#ec4899,#38bdf8);
+        color:#020617;
+        font-size:0.9rem;
+        padding:6px 10px;
+        border-radius:12px;
+        }
+
+        .form-control,
+        .form-select,
+        .form-range{
+        background-color:#020617;
+        color:#e5e7eb;
+        border:1px solid #38bdf8;
+        }
+
+        .form-control::placeholder{
+        color:#94a3b8;
+        }
+
+        label{
+        color:#38bdf8;
+        font-weight:bold;
+        }
+    </style>
+    </head>
+    <body>
+
+    <div id="app" class="container my-5">
+    <h1 class="text-center mb-4">Streaming de Indie-Games</h1>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+        <label class="form-label">Buscar juego</label>
+        <input type="search" class="form-control" placeholder="Nombre del juego" v-model="buscar">
+        </div>
+
+        <div class="col-md-4">
+        <label class="form-label">Puntuación minima: {{ minimo }}</label>
+        <input type="range" min="1" max="10" class="form-range" v-model="minimo">
+        </div>
+
+        <div class="col-md-4">
+        <label class="form-label">Ordenar por fecha</label>
+        <select class="form-select" v-model="orden">
+            <option value="reciente">Mas recientes</option>
+            <option value="antiguo">Mas antiguos</option>
+        </select>
+        </div>
+    </div>
+
+
+    <div class="row">
+        <div class="col-md-4 mb-4" v-for="juego in juegosFiltrados" :key="juego.nombre">
+        <div class="card h-100">
+            <img :src="juego.imagen" :alt="juego.nombre">
+            <div class="p-3">
+            <h5>{{ juego.nombre }}</h5>
+            <p class="mb-1">{{ juego.genero }}</p>
+            <span class="badge">{{ juego.puntuacion }}</span>
+            <small class="d-block mt-2">Lanzamiento: {{ juego.fecha }}</small>
+            </div>
+        </div>
+        </div>
+    </div>
+    </div>
+
+    <script src="https://unpkg.com/vue@3.4.21/dist/vue.global.prod.js"></script>
+    <script>
+    Vue.createApp({
+    data(){
+        return{
+        buscar:'',
+        minimo:1,
+        orden:'reciente',
+        juegos:[
+            {
+            nombre:'Hollow Knight',
+            genero:'Metroidvania',
+            puntuacion:9,
+            fecha:'2017-02-24',
+            imagen:'imagen/Hollow_Knight.png'
+            },
+            {
+            nombre:'Celeste',
+            genero:'Plataformas',
+            puntuacion:10,
+            fecha:'2018-01-25',
+            imagen:'imagen/celeste.jpg'
+            },
+            {
+            nombre:'Stardew Valley',
+            genero:'Simulación',
+            puntuacion:9,
+            fecha:'2016-02-26',
+            imagen:'imagen/Stardew_Valley.png'
+            },
+            {
+            nombre:'Dead Cells',
+            genero:'Acción',
+            puntuacion:8,
+            fecha:'2018-08-07',
+            imagen:'imagen/Dead_cells.png'
+            },
+            {
+            nombre:'Undertale',
+            genero:'RPG',
+            puntuacion:9,
+            fecha:'2015-09-15',
+            imagen:'imagen/undertale.png'
+            }
+        ]
+        }
+    },
+    computed:{
+        juegosFiltrados(){
+        let resultado = this.juegos
+            .filter(j => j.puntuacion >= this.minimo)
+            .filter(j => j.nombre.toLowerCase().includes(this.buscar.toLowerCase()))
+
+        if(this.orden === 'reciente'){
+            return [...resultado].sort((a,b)=>b.fecha.localeCompare(a.fecha))
+        }else{
+            return [...resultado].sort((a,b)=>a.fecha.localeCompare(b.fecha))
+        }
+        }
+    }
+    }).mount('#app')
+    </script>
+
+    </body>
+    </html>
